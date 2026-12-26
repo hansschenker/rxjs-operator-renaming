@@ -2,6 +2,8 @@
 
 *Hans Schenker and ChatGPT (OpenAI) · RxJS 7.8.2*
 
+**[Open the interactive lessons in your browser](https://netxpert.ch/rxjs-operator-renaming/)** · [Modifiers](https://netxpert.ch/rxjs-operator-renaming/#modifier) · [Input forms](https://netxpert.ch/rxjs-operator-renaming/#form) · [Naming Test](https://netxpert.ch/rxjs-operator-renaming/#test)
+
 **Operator Name = Behavioral Root + [Explicit Behavioral Modifier] + [Explicit Input Form]**
 
 Start with one question. **What happens to each value?** Send 1, 2 and 3 through each example, then complete the source. Cover the last column and predict what reaches the observer.
@@ -15,7 +17,9 @@ Start with one question. **What happens to each value?** Send 1, 2 and 3 through
 
 ## Learn to read a name
 
-[Download the interactive lessons](https://github.com/hansschenker/rxjs-operator-renaming/raw/refs/heads/main/index.html) and open `index.html` in a browser. Start with `map`, predict a result and select **Show the result**. Choose a colored name to see its original spelling. The lessons and CSV export work offline. The source links need internet access.
+Start with `map`, predict a result and select **Show the result**. Choose a colored name to see its original spelling.
+
+For offline use, [download the lessons](https://github.com/hansschenker/rxjs-operator-renaming/raw/refs/heads/main/index.html) and open `index.html` in a browser. The lessons and CSV export work offline. The source links need internet access.
 
 | Step | Ask yourself | Try this comparison |
 | --- | --- | --- |

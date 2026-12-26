@@ -8,7 +8,7 @@ Two readers see `takeLastCount(3)` for the first time. One asks, “Which values
 
 Brackets mean optional. Keep a word when it helps a reader predict the behavior or choose an input. Leave the actual value or function in the argument list.
 
-[Compare all 114 names](#naming-test) · [Download the interactive table](https://github.com/hansschenker/rxjs-operator-renaming/raw/refs/heads/main/index.html) · [Verify the comparison](#verification)
+[Open the interactive Naming Test](https://netxpert.ch/rxjs-operator-renaming/#test) · [Compare all 114 names](#naming-test) · [Download the interactive table](https://github.com/hansschenker/rxjs-operator-renaming/raw/refs/heads/main/index.html) · [Verify the comparison](#verification)
 
 **Start here** · [62 Behavioral Roots](naming-lessons.md#behavioral-roots) → [14 Modifiers](naming-lessons.md#modifiers) → [16 Input Forms](naming-lessons.md#input-forms) → [114 names](#naming-test)
 

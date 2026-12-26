@@ -6,7 +6,7 @@
 
 **Start with the verb.** Imagine sending 1, 2 and 3, then completing. Does the observer receive a new number for every input, just the numbers that pass a test, or one final answer? Read the first two columns below, cover the last one and make a prediction.
 
-[Download the interactive lessons](https://github.com/hansschenker/rxjs-operator-renaming/raw/refs/heads/main/index.html) to reveal the answers one at a time, or [read the full scheme](practical-naming.md).
+[Start the interactive lessons](https://netxpert.ch/rxjs-operator-renaming/) to reveal the answers one at a time. You can also [download the lessons](https://github.com/hansschenker/rxjs-operator-renaming/raw/refs/heads/main/index.html) or [read the full scheme](practical-naming.md).
 
 > **Operator Name = Behavioral Root + [Explicit Behavioral Modifier] + [Explicit Input Form]**
 
