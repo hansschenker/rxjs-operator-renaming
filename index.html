@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practical RxJS Operator Naming Scheme · Naming Test · RxJS 7.8.2</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193644;--muted:#4c626b;--paper:#f7f8f6;--border:#dae2df;--root:#163c55;--mod:#9d3e12;--form:#006a55;--mono:Consolas,'Liberation Mono',monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header>div{width:min(960px,93%);margin:auto}
+header{background:#153441;color:white}header>div{display:flex;justify-content:space-between;align-items:center;padding:13px 0;gap:10px}
+header b{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+header b span{background:#a8e5ce;color:#143c42;font-size:18px;letter-spacing:-1px;font-weight:800;line-height:1;border-radius:5px;padding:6px 8px}
+header small{font:14px var(--mono);color:#cbf6e7}
+h1{font:500 clamp(30px,4.5vw,48px)/1.15 Georgia,serif;letter-spacing:-.03em;margin:26px 0 10px}
+p{margin:7px 0;color:var(--muted);font-size:15px}
+strong{color:var(--ink)}
+button,input{color:inherit;font:inherit;border:1px solid #bdccc9;background:white;border-radius:7px;padding:10px 13px}
+button{cursor:pointer;font-weight:600;font-size:14px}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #da985c;outline-offset:3px}
+button:hover{border-color:#137264}
+button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bar,.legend,.actions,.buttons,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.bar,.actions,footer{justify-content:space-between}
+.bar{padding:14px 0;border-block:1px solid var(--border);margin:20px 0 16px;font-size:14px;gap:15px}
+.legend{gap:8px;font-weight:650;font-size:14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{font-style:normal;color:#637d80;font-size:16px}.legend span:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.r{color:var(--root)}.m{color:var(--mod)}.f{color:var(--form)}
+code,a.op{font:600 16px/1.45 var(--mono);letter-spacing:-.025em;overflow-wrap:anywhere;font-variant-ligatures:none}
+.example{padding:4px 12px;border:1px solid #d9e5e1;border-radius:6px;background:white}
+.actions{margin-top:12px;gap:12px}input[type=search]{min-width:100px;flex:1;font-size:14px;width:100%}
+.buttons{gap:5px}.buttons span{opacity:.8;font-weight:500;font-size:13px;padding-left:3px}
+.utility{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0;color:var(--muted);font-size:13px}
+label{display:flex;align-items:center;gap:6px;cursor:pointer}input[type=checkbox]{accent-color:#066455;width:16px;height:16px;margin:0}
+.card{background:white;border:1px solid var(--border);border-radius:10px;overflow:clip}
+table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
+th{background:#e7efec;position:sticky;top:0;z-index:1;color:var(--ink);font-size:14px;letter-spacing:.01em}
+td,th{padding:12px 22px;vertical-align:middle}
+td{border-top:1px solid #e0e9e6}
+td+td,th+th{border-left:1px solid #e1e9e6}
+tr.changed td:first-child{box-shadow:inset 3px 0 #278972}
+tr.changed td:nth-child(2){background:#f4fbf8}
+tr:hover td{background:#f5f7f6}
+tr.changed:hover td:nth-child(2){background:#e8f6f0}
+a.op{color:#243e4c;text-decoration:none;font-weight:450}
+a.op:hover{color:#00614e;text-decoration:underline;text-underline-offset:4px}
+td code span{color:inherit}.colored td code .m{color:var(--mod)}.colored td code .f{color:var(--form)}.colored td code .r{color:var(--root)}
+#none{padding:30px;text-align:center}
+details{margin:16px 0;background:#ecf1ee;padding:12px 16px;border-radius:8px;font-size:14px}
+details p,details code{font-size:14px}summary{cursor:pointer;font-weight:650}
+footer{margin:20px 0 36px;font-size:13px;color:var(--muted)}
+footer a{color:#075b52}
+@media(max-width:760px){td,th{padding:11px 12px}.bar{gap:10px}.legend{gap:6px;font-size:13px}.legend span:before{width:7px;height:7px}.actions{display:grid;grid-template-columns:1fr auto}.buttons{grid-column:1/-1}code,a.op{font-size:14px}}
+@media(max-width:470px){header b{font-size:14px}header small{font-size:12px}.legend{font-size:12px;gap:4px}.legend i{font-size:13px}.buttons{gap:4px}.buttons button{font-size:13px;padding:9px 7px}.buttons span{padding-left:1px;font-size:11px}.bar{margin-top:14px}.utility{font-size:12px}th,td{padding:10px 8px}code,a.op{font-size:13px}p{font-size:14px}.example{padding:4px 8px}.legend span:before{display:none}}
+@media print{main{width:100%}header,.actions,.utility,details,footer{display:none}body{background:white}h1{font-size:25px;margin-top:0}th{position:static}th,td{padding:4px 12px}code,a.op{font-size:12px}tr{break-inside:avoid}.card{overflow:visible}*{print-color-adjust:exact}}
+@media(max-width:710px){.legend{flex-direction:column;align-items:flex-start;gap:5px}.legend i{display:none}.bar{align-items:flex-start}}
+
+.lead{font-size:16px;max-width:82ch}.lessons{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--border);margin:18px 0}.lessons button{flex:auto}
+.lessons small{font-size:12px;margin-left:6px;font-weight:500}
+#learn>p{margin-bottom:14px}
+#deck{display:grid;grid-template-columns:minmax(205px,29%) 1fr;gap:20px;align-items:start}
+#words,#lesson{background:white;border:1px solid var(--border);border-radius:11px;padding:18px;min-width:0}
+#words{padding:12px}
+#words input{box-sizing:border-box;width:100%;min-width:0}
+#choices{max-height:410px;overflow:auto;margin-top:10px}
+#choices h3{font-size:12px;line-height:1.35;color:var(--muted);margin:15px 6px 6px}
+#choices h3:first-child{margin-top:4px}
+#choices button{display:block;text-align:left;width:100%;padding:6px 8px;border:0;background:transparent;font:15px/1.45 var(--mono);overflow-wrap:anywhere}
+#choices button:hover{background:#e8f2ee;color:var(--form)}
+#choices button[aria-pressed=true]{background:#d8efe5;color:#054f40;font-weight:bold}
+#lesson{padding:22px 24px}
+#lesson h2{margin:12px 0 6px;font:600 30px var(--mono);overflow-wrap:anywhere}
+#lesson h3{font-weight:600;font-size:13px;margin:18px 0 5px}
+#lesson p{font-size:16px;color:var(--ink)}
+#lesson .count,#lesson .small{font-size:13px;color:var(--muted)}
+#lesson .count{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#answer{margin-top:12px;padding:12px 14px;border-radius:6px;border-left:3px solid #318569;background:#eef7f1}
+#operator{color:#095b50;display:block;font:600 16px/1.5 var(--mono);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+#reveal{margin-top:14px}
+#next,#reveal{background:var(--ink);color:white}
+#reveal[aria-expanded=true]{background:white;color:var(--ink)}
+#related{display:flex;flex-wrap:wrap;gap:6px}
+#related button{background:#f8faf9;border:1px solid #d4e2dd;padding:5px 8px;overflow-wrap:anywhere;text-align:left}
+#related code{font-size:14px}
+#progress{border-top:1px solid var(--border);margin-top:21px;padding-top:15px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+#progress button:disabled{opacity:.45;cursor:default}
+#noChoice{font-size:14px} [hidden]{display:none!important}
+@media(max-width:710px){.lessons{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lessons button{font-size:12px;padding:9px 3px}.lessons small{margin-left:2px;font-size:11px}#deck{grid-template-columns:1fr;gap:12px}#choices{max-height:112px}#choices h3{margin-top:10px}#choices button{display:inline-block;width:auto;font-size:14px;padding:4px 8px}#lesson{padding:16px}#lesson h2{font-size:23px}#lesson p{font-size:15px}#words{padding:10px}.lead{font-size:14px}}
+@media print{.lessons,#words,#progress,#reveal{display:none}#deck{display:block}#answer[hidden]{display:block!important}}
+.statement{margin:24px 0 0;padding:16px 0;border-top:1px solid var(--border);font-size:15px;line-height:1.6;color:var(--muted)}.statement strong{color:var(--ink);display:block}
+</style>
+</head>
+<body>
+<header><div><b><span>Rx</span> RxJS Deep Dive</b><small>RxJS 7.8.2</small></div></header>
+<main>
+<h1>Practical RxJS Operator Naming Scheme</h1>
+<p class="lead">Start with the action a root describes. Then change one part of a name and predict how the sequence will change.</p>
+<div class="bar">
+<div class="legend" aria-label="Operator Name = Behavioral Root + [Explicit Behavioral Modifier] + [Explicit Input Form]"><span class="r">Behavioral Root</span><i>+</i><span class="m">[Explicit Behavioral Modifier]</span><i>+</i><span class="f">[Explicit Input Form]</span></div>
+<code class="example"><span class="r">take</span><span class="m">Last</span><span class="f">Count</span></code>
+</div>
+<nav class="lessons" aria-label="Choose a lesson">
+<button data-part="root">Behavioral roots <small>62</small></button>
+<button data-part="modifier">Modifiers <small>14</small></button>
+<button data-part="form">Input forms <small>16</small></button>
+<button data-part="test">Naming Test <small>114</small></button>
+</nav>
+<section id="learn">
+<p id="prompt"></p>
+<div id="deck">
+<aside id="words">
+<input type="search" id="lookup" placeholder="Find a root" aria-label="Filter the vocabulary">
+<div id="choices" aria-label="Terms"></div>
+<p id="noChoice" hidden>No matches. Clear the search to see the list.</p>
+</aside>
+<article id="lesson" aria-live="polite">
+<div class="count"><span id="group"></span><span id="number"></span></div>
+<h2 id="term"></h2>
+<p id="meaning"></p>
+<h3>Try to predict the result</h3>
+<a id="operator" target="_blank" rel="noopener"></a>
+<p id="question" class="small"></p>
+<button id="reveal" aria-controls="answer" aria-expanded="false">Show the result</button>
+<p id="answer" hidden></p>
+<h3>Names in the teaching proposal</h3>
+<p class="small">Select a name to compare it with its RxJS spelling.</p>
+<div id="related"></div>
+<div id="progress"><button id="prev">← Previous</button><button id="next">Next →</button></div>
+</article>
+</div>
+</section>
+<section id="comparison" hidden>
+<p><strong>Use the original names in RxJS code.</strong> The second column shows our proposals, including names we would keep. Select a name in the first column to see its implementation.</p>
+<div class="actions">
+<div class="buttons" role="group" aria-label="Which names to show">
+<button data-mode="all" aria-pressed="true">All <span>114</span></button>
+<button data-mode="changed" aria-pressed="false">Changed <span>23</span></button>
+<button data-mode="kept" aria-pressed="false">Retained <span>91</span></button>
+</div>
+<input id="q" type="search" placeholder="Find either name" aria-label="Search original and new names">
+<button id="save" title="Export the visible rows with both columns">Export CSV</button>
+</div>
+<div class="utility"><span id="tally" aria-live="polite"></span><label><input id="color" type="checkbox" checked> Highlight name parts</label></div>
+<div class="card">
+<table class="colored" aria-label="Two-column comparison of RxJS operator names">
+<thead><tr><th scope="col">Original name</th><th scope="col">New name</th></tr></thead>
+<tbody id="list"></tbody>
+</table>
+<p id="none" hidden>No names match. Clear the search or choose All.</p>
+</div>
+<details><summary>How to read the names</summary>
+<p>Brackets mark optional parts. The root names the action or strategy. The optional modifier narrows the behavior. The optional input form describes what the operator receives. In <code>takeLastCount(3)</code>, <em>Last</em> selects the end, <em>Count</em> identifies the unit, and 3 gives the amount.</p>
+<p>In this test, <em>Signal</em> means a control source supplied directly. <em>When</em> points to a function that supplies a control source. <em>Time</em> indicates a clock-based argument. <em>OpenClose</em> makes both opening and closing controls visible.</p>
+<p><code>mergeMap</code> projects an admitted value to a Branch. <code>mergeAll</code> receives Branches directly. Both flatten. The longer phrase “map, then merge all” helps explain the behavior, while the two short names distinguish the input forms.</p>
+<p>In <code>publishCurrentFromInitial(0)</code>, <em>Current</em> says what a new observer receives while the shared sequence is active. <em>FromInitial</em> tells us the caller supplies its starting value. The original operator is <code>publishBehavior</code>.</p>
+<p>We treat some familiar phrases, such as <code>withLatestFrom</code>, as a single root. Colors show one proposed reading. The 114 names include aliases and deprecated spellings across both entry points. Of the 23 changes, 19 introduce teaching names and four use an existing name for the same RxJS function. Original names link to the source for the applicable import path.</p></details>
+</section>
+<p class="statement"><strong>Essential Statement</strong> A well-designed operator name makes implicit behavior explicit, reveals the expected input form and enables the programmer to predict the behavior before consulting the documentation.</p>
+<footer><span>Hans Schenker &amp; ChatGPT (OpenAI) · Teaching proposal</span><a href="#top">Back to top ↑</a></footer>
+</main>
+<script>
+const namingRows = [
+  ["audit", "audit", "", "When", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/audit.ts", "rxjs · rxjs/operators"],
+  ["auditTime", "audit", "", "Time", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/auditTime.ts", "rxjs · rxjs/operators"],
+  ["buffer", "buffer", "", "Signal", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/buffer.ts", "rxjs · rxjs/operators"],
+  ["bufferCount", "buffer", "", "Count", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/bufferCount.ts", "rxjs · rxjs/operators"],
+  ["bufferTime", "buffer", "", "Time", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/bufferTime.ts", "rxjs · rxjs/operators"],
+  ["bufferToggle", "buffer", "", "OpenClose", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/bufferToggle.ts", "rxjs · rxjs/operators"],
+  ["bufferWhen", "buffer", "", "When", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/bufferWhen.ts", "rxjs · rxjs/operators"],
+  ["catchError", "catch", "Error", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/catchError.ts", "rxjs · rxjs/operators"],
+  ["combineAll", "combine", "Latest", "All", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/combineAll.ts", "rxjs · rxjs/operators"],
+  ["combineLatest", "combine", "Latest", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/combineLatest.ts", "rxjs/operators"],
+  ["combineLatestAll", "combine", "Latest", "All", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/combineLatestAll.ts", "rxjs · rxjs/operators"],
+  ["combineLatestWith", "combine", "Latest", "With", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/combineLatestWith.ts", "rxjs · rxjs/operators"],
+  ["concat", "concat", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/concat.ts", "rxjs/operators"],
+  ["concatAll", "concat", "", "All", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/concatAll.ts", "rxjs · rxjs/operators"],
+  ["concatMap", "concat", "Map", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/concatMap.ts", "rxjs · rxjs/operators"],
+  ["concatMapTo", "concat", "Map", "To", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/concatMapTo.ts", "rxjs · rxjs/operators"],
+  ["concatWith", "concat", "", "With", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/concatWith.ts", "rxjs · rxjs/operators"],
+  ["connect", "connect", "Scoped", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/connect.ts", "rxjs · rxjs/operators"],
+  ["count", "count", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/count.ts", "rxjs · rxjs/operators"],
+  ["debounce", "debounce", "", "When", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/debounce.ts", "rxjs · rxjs/operators"],
+  ["debounceTime", "debounce", "", "Time", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/debounceTime.ts", "rxjs · rxjs/operators"],
+  ["defaultIfEmpty", "default", "IfEmpty", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/defaultIfEmpty.ts", "rxjs · rxjs/operators"],
+  ["delay", "delay", "", "Time", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/delay.ts", "rxjs · rxjs/operators"],
+  ["delayWhen", "delay", "", "When", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/delayWhen.ts", "rxjs · rxjs/operators"],
+  ["dematerialize", "dematerialize", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/dematerialize.ts", "rxjs · rxjs/operators"],
+  ["distinct", "distinct", "History", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/distinct.ts", "rxjs · rxjs/operators"],
+  ["distinctUntilChanged", "distinct", "Consecutive", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/distinctUntilChanged.ts", "rxjs · rxjs/operators"],
+  ["distinctUntilKeyChanged", "distinct", "Consecutive", "Key", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/distinctUntilKeyChanged.ts", "rxjs · rxjs/operators"],
+  ["elementAt", "element", "", "At", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/elementAt.ts", "rxjs · rxjs/operators"],
+  ["endWith", "end", "", "With", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/endWith.ts", "rxjs · rxjs/operators"],
+  ["every", "every", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/every.ts", "rxjs · rxjs/operators"],
+  ["exhaust", "exhaust", "", "All", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/exhaust.ts", "rxjs · rxjs/operators"],
+  ["exhaustAll", "exhaust", "", "All", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/exhaustAll.ts", "rxjs · rxjs/operators"],
+  ["exhaustMap", "exhaust", "Map", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/exhaustMap.ts", "rxjs · rxjs/operators"],
+  ["expand", "expand", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/expand.ts", "rxjs · rxjs/operators"],
+  ["filter", "filter", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/filter.ts", "rxjs · rxjs/operators"],
+  ["finalize", "finalize", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/finalize.ts", "rxjs · rxjs/operators"],
+  ["find", "find", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/find.ts", "rxjs · rxjs/operators"],
+  ["findIndex", "find", "Index", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/findIndex.ts", "rxjs · rxjs/operators"],
+  ["first", "first", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/first.ts", "rxjs · rxjs/operators"],
+  ["flatMap", "merge", "Map", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/flatMap.ts", "rxjs · rxjs/operators"],
+  ["groupBy", "group", "", "By", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/groupBy.ts", "rxjs · rxjs/operators"],
+  ["ignoreElements", "ignore", "Elements", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/ignoreElements.ts", "rxjs · rxjs/operators"],
+  ["isEmpty", "isEmpty", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/isEmpty.ts", "rxjs · rxjs/operators"],
+  ["last", "last", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/last.ts", "rxjs · rxjs/operators"],
+  ["map", "map", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/map.ts", "rxjs · rxjs/operators"],
+  ["mapTo", "map", "", "To", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/mapTo.ts", "rxjs · rxjs/operators"],
+  ["materialize", "materialize", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/materialize.ts", "rxjs · rxjs/operators"],
+  ["max", "max", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/max.ts", "rxjs · rxjs/operators"],
+  ["merge", "merge", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/merge.ts", "rxjs/operators"],
+  ["mergeAll", "merge", "", "All", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/mergeAll.ts", "rxjs · rxjs/operators"],
+  ["mergeMap", "merge", "Map", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/mergeMap.ts", "rxjs · rxjs/operators"],
+  ["mergeMapTo", "merge", "Map", "To", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/mergeMapTo.ts", "rxjs · rxjs/operators"],
+  ["mergeScan", "merge", "Scan", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/mergeScan.ts", "rxjs · rxjs/operators"],
+  ["mergeWith", "merge", "", "With", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/mergeWith.ts", "rxjs · rxjs/operators"],
+  ["min", "min", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/min.ts", "rxjs · rxjs/operators"],
+  ["multicast", "multicast", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/multicast.ts", "rxjs · rxjs/operators"],
+  ["observeOn", "observe", "", "On", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/observeOn.ts", "rxjs · rxjs/operators"],
+  ["onErrorResumeNext", "onErrorResumeNext", "", "With", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/onErrorResumeNextWith.ts", "rxjs/operators"],
+  ["onErrorResumeNextWith", "onErrorResumeNext", "", "With", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/onErrorResumeNextWith.ts", "rxjs"],
+  ["pairwise", "pairwise", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/pairwise.ts", "rxjs · rxjs/operators"],
+  ["partition", "partition", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/partition.ts", "rxjs/operators"],
+  ["pluck", "pluck", "", "Path", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/pluck.ts", "rxjs · rxjs/operators"],
+  ["publish", "publish", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/publish.ts", "rxjs · rxjs/operators"],
+  ["publishBehavior", "publish", "Current", "FromInitial", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/publishBehavior.ts", "rxjs · rxjs/operators"],
+  ["publishLast", "publish", "Last", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/publishLast.ts", "rxjs · rxjs/operators"],
+  ["publishReplay", "publish", "Replay", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/publishReplay.ts", "rxjs · rxjs/operators"],
+  ["race", "race", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/race.ts", "rxjs/operators"],
+  ["raceWith", "race", "", "With", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/raceWith.ts", "rxjs · rxjs/operators"],
+  ["reduce", "reduce", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/reduce.ts", "rxjs · rxjs/operators"],
+  ["refCount", "refCount", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/refCount.ts", "rxjs · rxjs/operators"],
+  ["repeat", "repeat", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/repeat.ts", "rxjs · rxjs/operators"],
+  ["repeatWhen", "repeat", "", "When", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/repeatWhen.ts", "rxjs · rxjs/operators"],
+  ["retry", "retry", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/retry.ts", "rxjs · rxjs/operators"],
+  ["retryWhen", "retry", "", "When", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/retryWhen.ts", "rxjs · rxjs/operators"],
+  ["sample", "sample", "", "Signal", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/sample.ts", "rxjs · rxjs/operators"],
+  ["sampleTime", "sample", "", "Time", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/sampleTime.ts", "rxjs · rxjs/operators"],
+  ["scan", "scan", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/scan.ts", "rxjs · rxjs/operators"],
+  ["sequenceEqual", "sequenceEqual", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/sequenceEqual.ts", "rxjs · rxjs/operators"],
+  ["share", "share", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/share.ts", "rxjs · rxjs/operators"],
+  ["shareReplay", "share", "Replay", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/shareReplay.ts", "rxjs · rxjs/operators"],
+  ["single", "single", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/single.ts", "rxjs · rxjs/operators"],
+  ["skip", "skip", "", "Count", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/skip.ts", "rxjs · rxjs/operators"],
+  ["skipLast", "skip", "Last", "Count", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/skipLast.ts", "rxjs · rxjs/operators"],
+  ["skipUntil", "skip", "", "Until", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/skipUntil.ts", "rxjs · rxjs/operators"],
+  ["skipWhile", "skip", "", "While", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/skipWhile.ts", "rxjs · rxjs/operators"],
+  ["startWith", "start", "", "With", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/startWith.ts", "rxjs · rxjs/operators"],
+  ["subscribeOn", "subscribe", "", "On", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/subscribeOn.ts", "rxjs · rxjs/operators"],
+  ["switchAll", "switch", "", "All", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/switchAll.ts", "rxjs · rxjs/operators"],
+  ["switchMap", "switch", "Map", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/switchMap.ts", "rxjs · rxjs/operators"],
+  ["switchMapTo", "switch", "Map", "To", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/switchMapTo.ts", "rxjs · rxjs/operators"],
+  ["switchScan", "switch", "Scan", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/switchScan.ts", "rxjs · rxjs/operators"],
+  ["take", "take", "", "Count", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/take.ts", "rxjs · rxjs/operators"],
+  ["takeLast", "take", "Last", "Count", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/takeLast.ts", "rxjs · rxjs/operators"],
+  ["takeUntil", "take", "", "Until", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/takeUntil.ts", "rxjs · rxjs/operators"],
+  ["takeWhile", "take", "", "While", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/takeWhile.ts", "rxjs · rxjs/operators"],
+  ["tap", "tap", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/tap.ts", "rxjs · rxjs/operators"],
+  ["throttle", "throttle", "", "When", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/throttle.ts", "rxjs · rxjs/operators"],
+  ["throttleTime", "throttle", "", "Time", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/throttleTime.ts", "rxjs · rxjs/operators"],
+  ["throwIfEmpty", "throw", "IfEmpty", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/throwIfEmpty.ts", "rxjs · rxjs/operators"],
+  ["timeInterval", "time", "Interval", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/timeInterval.ts", "rxjs · rxjs/operators"],
+  ["timeout", "timeout", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/timeout.ts", "rxjs · rxjs/operators"],
+  ["timeoutWith", "timeout", "", "With", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/timeoutWith.ts", "rxjs · rxjs/operators"],
+  ["timestamp", "timestamp", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/timestamp.ts", "rxjs · rxjs/operators"],
+  ["toArray", "toArray", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/toArray.ts", "rxjs · rxjs/operators"],
+  ["window", "window", "", "Signal", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/window.ts", "rxjs · rxjs/operators"],
+  ["windowCount", "window", "", "Count", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/windowCount.ts", "rxjs · rxjs/operators"],
+  ["windowTime", "window", "", "Time", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/windowTime.ts", "rxjs · rxjs/operators"],
+  ["windowToggle", "window", "", "OpenClose", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/windowToggle.ts", "rxjs · rxjs/operators"],
+  ["windowWhen", "window", "", "When", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/windowWhen.ts", "rxjs · rxjs/operators"],
+  ["withLatestFrom", "withLatestFrom", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/withLatestFrom.ts", "rxjs · rxjs/operators"],
+  ["zip", "zip", "", "", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/zip.ts", "rxjs/operators"],
+  ["zipAll", "zip", "", "All", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/zipAll.ts", "rxjs · rxjs/operators"],
+  ["zipWith", "zip", "", "With", "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/zipWith.ts", "rxjs · rxjs/operators"]
+]
+const rows=namingRows.map(([original,root,modifier,form,url,where])=>{const name=root+modifier+form;return {original,root,modifier,form,name,url,where,changed:name!==original}}).sort((a,b)=>Number(b.changed)-Number(a.changed)||a.original.localeCompare(b.original,'en'))
+const vocabulary = {
+  "root": {
+    "map": ["Transform each incoming value.", "map(n => n * 2)", "1, 2, 3 become 2, 4, 6. The function supplies the arithmetic."],
+    "filter": ["Let a value through when a test passes.", "filter(n => n > 1)", "1, 2, 3 become 2, 3. Rejecting 1 leaves the connection open."],
+    "take": ["Keep the part of the sequence you need.", "take(2)", "1, 2, 3 give 1, 2. The result completes after 2 and closes its upstream connection."],
+    "skip": ["Leave out part of the sequence.", "skip(2)", "1, 2, 3 give only 3. The first two values pass without reaching the observer."],
+    "tap": ["Perform an action as a notification passes.", "tap(log)", "If log records 4 and returns 9, the observer still receives 4."],
+    "pluck": ["Read a value at a property path.", "pluck('station', 'name')", "A station named Bern gives Bern. A missing path gives undefined."],
+    "ignore": ["Suppress the values while preserving terminal events.", "ignoreElements()", "1 and 2 followed by completion give only completion."],
+    "first": ["Take the first value that qualifies, then finish.", "first(n => n > 2)", "1, 4, 3 give 4. With no match and no default, completion raises EmptyError."],
+    "last": ["Remember the last qualifying value until completion.", "last()", "1, 4, 3 give 3 only when the source completes."],
+    "element": ["Choose by a zero-based position.", "elementAt(1)", "A, B, C give B. Position 0 is the first value."],
+    "find": ["Stop at the first match or report that none was found.", "find(n => n > 5)", "1, 2, 3 followed by completion give undefined."],
+    "single": ["Require exactly one qualifying value.", "single(n => n > 5)", "6 followed by 7 proves there are too many matches and raises an error."],
+    "every": ["Check whether all values pass a test.", "every(n => n > 0)", "3, 0, 2 give false as soon as 0 arrives."],
+    "isEmpty": ["Check whether the source finishes without a value.", "isEmpty()", "A first value proves false immediately. Empty completion proves true."],
+    "distinct": ["Suppress repetitions according to the chosen memory rule.", "distinct()", "A, B, A give A, B. The default remembers the first A even after B."],
+    "pairwise": ["Keep adjacent values together in pairs.", "pairwise()", "1, 2, 3 give [1, 2] and [2, 3]. The first value alone cannot make a pair."],
+    "scan": ["Deliver each successive accumulated state.", "scan(add, 0)", "With addition, 1, 2, 3 give 1, 3, 6. The starting state 0 is not emitted on its own."],
+    "reduce": ["Deliver the accumulated result on completion.", "reduce(add, 0)", "The same 1, 2, 3 give just 6 when the source completes."],
+    "count": ["Count qualifying values and report the total on completion.", "count(n => n > 1)", "1, 2, 3 give a final count of 2."],
+    "min": ["Keep the smallest value and deliver it on completion.", "min()", "3, 1, 2 give 1 when the source completes."],
+    "max": ["Keep the largest value and deliver it on completion.", "max()", "3, 1, 2 give 3 when the source completes."],
+    "toArray": ["Collect all values into one array at completion.", "toArray()", "1, 2, 3 give a single [1, 2, 3]. If the source stays open, no array is delivered."],
+    "buffer": ["Collect values into a Batch and release it at a boundary.", "bufferCount(2)", "1, 2, 3 give [1, 2]. Normal completion releases the remaining [3]."],
+    "window": ["Open a live Chunk whose values can be observed as they arrive.", "windowCount(2)", "With immediate connections, the first Chunk delivers 1 and 2. The second starts with 3."],
+    "group": ["Route values with the same key to the same active group.", "groupBy(n => n % 2)", "1 and 3 go to the odd group. 2 goes to the even group."],
+    "partition": ["Describe two outputs using a test and its opposite.", "partition(isEven)", "1, 2, 3 give 2 on one output and 1, 3 on the other. Separate subscriptions can repeat unshared work."],
+    "start": ["Supply values before connecting to the source.", "startWith(0)", "A source of 1, 2 produces 0, 1, 2 for the observer."],
+    "end": ["Append values after normal completion.", "endWith('done')", "A successful end adds done. An error or cancellation skips it."],
+    "merge": ["Allow work to overlap and forward results as they arrive.", "mergeMap(lookup, 2)", "Two searches may run together. A third waits for room. The second can reply first."],
+    "concat": ["Wait for earlier work to complete before starting the next.", "concatMap(lookup)", "If B arrives while A is active, B waits. If A never completes, B stays queued."],
+    "switch": ["Replace the current Branch when a new one is chosen.", "switchMap(lookup)", "B disconnects A. Later A replies cannot reach the observer. Physical cancellation depends on the source."],
+    "exhaust": ["Ignore new work while a Branch is active.", "exhaustMap(save)", "Press Save twice while the first save is running. Only the first press starts a save."],
+    "expand": ["Use each value to describe possible successors.", "expand(nextPage, 1)", "The first page supplies the next address. Returning EMPTY for the last page ends that chain."],
+    "combine": ["Build one result from values supplied by several inputs.", "combineLatestWith(b$)", "After both inputs have a value, a new value from either input updates the pair."],
+    "withLatestFrom": ["Read other inputs when the main input delivers a value.", "withLatestFrom(state$)", "A click reads the latest state once state has emitted. A state change alone produces no output."],
+    "zip": ["Match values by position, consuming each matched value once.", "zipWith(b$)", "A, B on one input and 1, 2 on the other give [A, 1] and [B, 2]."],
+    "race": ["Let the first notification decide the result.", "raceWith(b$)", "A value can win and disconnect competitors. An early completion or error can end the race before any value."],
+    "sequenceEqual": ["Compare two sequences in order, including length.", "sequenceEqual(other$)", "A, B and A, B, C have matching prefixes but different lengths. The result is false."],
+    "audit": ["Start a period on an arrival and release the latest pending value at its end.", "auditTime(100)", "A at 0 ms and B at 40 ms give B at 100 ms. B does not restart the period."],
+    "debounce": ["Wait for a quiet period after the most recent arrival.", "debounceTime(100)", "A at 0 ms and B at 40 ms give B at 140 ms if the source stays open and quiet."],
+    "sample": ["Read a fresh latest value when a separate trigger fires.", "sampleTime(100)", "A at 10 ms and B at 40 ms give B at the 100 ms tick. The 200 ms tick adds nothing without fresh input."],
+    "throttle": ["Limit delivery while a suppression period is active.", "throttleTime(100)", "By default A at 0 ms passes and B at 40 ms is ignored. Settings can change which edge releases a value."],
+    "delay": ["Postpone delivery of individual values.", "delay(100)", "A at 0 ms and B at 40 ms arrive at 100 and 140 ms on the same clock."],
+    "timeout": ["Enforce a deadline for the expected arrival.", "timeout({ first: 100 })", "If the source stays open and silent for 100 ms, the result raises TimeoutError."],
+    "time": ["Measure the elapsed interval between arrivals.", "timeInterval()", "Connect at 0 ms. Values at 30 and 50 ms carry intervals of 30 and 20 ms."],
+    "timestamp": ["Attach the current clock reading to each value.", "timestamp(clock)", "When the clock reads 50, the value carries timestamp 50 regardless of the previous arrival."],
+    "default": ["Supply a fallback value when the condition holds.", "defaultIfEmpty(0)", "Empty completion gives 0. A value of 5 followed by completion gives only 5."],
+    "throw": ["Turn the specified condition into an error.", "throwIfEmpty()", "An empty completion produces EmptyError. A source that emitted 5 completes normally."],
+    "catch": ["Choose what to connect to after an error.", "catchError(() => of(0))", "A value of 5 followed by an error gives 5, then 0 from the replacement, then completion."],
+    "retry": ["Reconnect to the source after failure.", "retry(2)", "Two retries allow up to three attempts including the original one."],
+    "repeat": ["Reconnect to the source after normal completion.", "repeat(2)", "A source that emits A and completes runs twice in total, giving A, A."],
+    "onErrorResumeNext": ["Advance to another input after completion or error.", "onErrorResumeNextWith(b$)", "An error in A is suppressed and B starts. Normal completion of A also starts B."],
+    "finalize": ["Run cleanup when the connection closes.", "finalize(cleanup)", "Leaving early runs cleanup even though the observer receives no completion."],
+    "materialize": ["Represent notifications as ordinary values.", "materialize()", "A source error becomes an error notification value followed by normal completion."],
+    "dematerialize": ["Treat notification values as actual sequence events.", "dematerialize()", "A value representing completion closes the result and stops later values."],
+    "subscribe": ["Choose when to connect upstream.", "subscribeOn(asyncScheduler)", "The upstream subscription is scheduled. Leaving before it runs can prevent the source from starting."],
+    "observe": ["Choose when notifications reach the observer.", "observeOn(asyncScheduler)", "A source may finish producing synchronously while delivery is still scheduled."],
+    "publish": ["Let observers join a shared sequence with explicit connection control.", "publish()", "Two observers can join first. Calling connect() then connects both to one source execution."],
+    "connect": ["Share one source execution inside a selector.", "connect(s => merge(s, s))", "A single source value reaches two paths in the selector, so the result receives it twice."],
+    "multicast": ["Distribute one source through a chosen Subject.", "multicast(() => new Subject())", "With this plain Subject and an explicit connection, late observers see only future values."],
+    "share": ["Let overlapping observers share one upstream connection.", "share()", "Under the defaults, closing one of two observers leaves the source active. Closing the last disconnects the still-active source."],
+    "refCount": ["Tie the upstream connection to the number of observers.", "refCount()", "For a published source, the first observer connects. The last departure disconnects an active source."]
+  },
+  "modifier": {
+    "Consecutive": ["Compare each arrival with the last value that passed.", "distinctUntilChanged()", "A, A, B, A gives A, B, A."],
+    "Current": ["Give each joining observer the current value immediately while the shared sequence is active.", "publishBehavior(0)", "After the source sends 10 and 20, a new observer immediately receives 20."],
+    "Elements": ["Suppress values while passing completion or error through.", "ignoreElements()", "A, B and completion give only completion."],
+    "Error": ["Act when the source reports a failure.", "catchError(() => of('offline'))", "If A arrives and the source fails, you get A, then offline, then completion."],
+    "History": ["Remember which values or keys have appeared since the start or the last reset.", "distinct()", "A, B, A gives A, B."],
+    "IfEmpty": ["Act only when the source completes without having supplied a value.", "defaultIfEmpty(0)", "An empty sequence gives 0. A sequence containing 7 gives just 7."],
+    "Index": ["Report the position of the first match, counting from zero.", "findIndex(n => n > 5)", "For 2, 4, 9 the first match is at index 2."],
+    "Interval": ["Measure elapsed time since connection for the first value and since the previous arrival thereafter.", "timeInterval()", "If A arrives at 10 ms and B at 35 ms, their intervals are 10 ms and 25 ms."],
+    "Last": ["Select the end of the sequence for the root’s action.", "takeLast(2)", "When A, B, C completes, you receive B and C."],
+    "Latest": ["Once every input has emitted, combine the most recent value from each whenever any input changes.", "combineLatestWith(price$)", "If the quantity stays at 2 and the price changes from 5 to 6, you get [2, 5] then [2, 6]."],
+    "Map": ["Turn each accepted input into a Branch and forward its values under the root’s policy.", "switchMap(lookup)", "A search for Bern disconnects the unfinished search for Ber."],
+    "Replay": ["Remember earlier values so that a new observer can receive them on joining.", "shareReplay({ bufferSize: 2, refCount: true })", "While one observer stays connected through A, B, C, a second observer joins and receives B, C."],
+    "Scan": ["Use the current state and input to create a Branch whose outputs become the new state.", "mergeScan((sum, n) => of(sum + n), 0, 1)", "Inputs 2, 3, 4 give running totals 2, 5, 9."],
+    "Scoped": ["Share a single source connection among the paths inside one call to the selector.", "connect(shared$ => merge(shared$, shared$))", "When the source emits A once, the two paths deliver A twice."]
+  },
+  "form": {
+    "All": ["Supply a sequence of Branches and let the root decide how to handle them.", "switchAll()", "When Branch B arrives, the operator disconnects Branch A and listens to B."],
+    "At": ["Supply a position in the sequence, counting from zero.", "elementAt(1)", "For A, B, C you receive B, then completion."],
+    "By": ["Supply a function that chooses a group key for each value.", "groupBy(n => n % 2)", "The numbers 1 and 3 enter the same group. The number 2 enters a different group."],
+    "Count": ["Supply a number of values to count.", "bufferCount(3)", "A, B, C fill one Batch. If D arrives and the source completes, [D] follows."],
+    "FromInitial": ["Supply the starting value that is current before the source sends anything.", "publishBehavior(initialValue)", "With initialValue set to 0, an observer who joins before the first source value immediately receives 0."],
+    "Key": ["Supply the name of the property to compare.", "distinctUntilKeyChanged('id')", "For three records with IDs 7, 7, 8, the first and third pass."],
+    "On": ["Supply the scheduler that controls when the named step runs.", "observeOn(asyncScheduler)", "A synchronous source can finish producing A and B before you receive either value."],
+    "OpenClose": ["Supply an opening source and a function that selects a closing source for each opening.", "bufferToggle(down$, () => up$)", "Press, receive A and B, then release. The Batch contains A and B."],
+    "Path": ["Supply a series of property names to follow inside each value.", "pluck('user', 'name')", "When the user’s name is Mia, you receive Mia."],
+    "Signal": ["Supply the control source directly so its values trigger the operator’s action.", "buffer(save$)", "After A and B arrive, a save signal releases [A, B]."],
+    "Time": ["Supply a clock setting such as a duration in milliseconds or, for delay, a date.", "debounceTime(100)", "If A arrives at 0 ms and B at 40 ms, then the source stays open and quiet, B is due at 140 ms."],
+    "To": ["Supply one fixed value or Branch description to use for every accepted input.", "mapTo(0)", "A, B, C gives 0, 0, 0."],
+    "Until": ["In takeUntil and skipUntil, supply a control source whose first value ends the current rule.", "takeUntil(stop$)", "A stop signal after A closes the result before B can pass. Completing the control source alone does not stop it."],
+    "When": ["Supply a function that selects or creates a control source when the operator needs one.", "audit(() => close$)", "If A starts the wait and B arrives before the closing signal, that signal releases B."],
+    "While": ["Supply a test that keeps the current rule in force as long as the test succeeds.", "takeWhile(n => n < 3)", "For 1, 2, 3, 1 you receive 1 and 2, then completion."],
+    "With": ["Supply extra inputs or values directly, as required by the root.", "startWith('ready')", "If the source sends A and B, you receive ready, A, B."]
+  }
+}
+const groups = {
+  "Follow one value": ["map", "filter", "take", "skip", "tap", "pluck", "ignore"],
+  "Choose a position or a match": ["first", "last", "element", "find", "single", "every", "isEmpty", "distinct"],
+  "Remember earlier values": ["pairwise", "scan", "reduce", "count", "min", "max", "toArray"],
+  "Form groups and control boundaries": ["buffer", "window", "group", "partition", "start", "end"],
+  "Decide what happens when work overlaps": ["merge", "concat", "switch", "exhaust", "expand"],
+  "Coordinate several sequences": ["combine", "withLatestFrom", "zip", "race", "sequenceEqual"],
+  "Decide when to deliver": ["audit", "debounce", "sample", "throttle", "delay", "timeout", "time", "timestamp"],
+  "Handle endings and a fresh start": ["default", "throw", "catch", "retry", "repeat", "onErrorResumeNext", "finalize", "materialize", "dematerialize"],
+  "Schedule, share and disconnect": ["subscribe", "observe", "publish", "connect", "multicast", "share", "refCount"]
+}
+const byId=id=>document.getElementById(id)
+let mode='all',shown=[],exact=false
+const buttons=document.querySelectorAll('[data-mode]')
+function display(){
+ const query=byId('q').value.toLowerCase().trim()
+ shown=rows.filter(r=>(mode==='all'||r.changed===(mode==='changed'))&&(exact?r.name.toLowerCase()===query:[r.name,r.original].some(s=>s.toLowerCase().includes(query))))
+ byId('list').innerHTML=shown.map(r=>'<tr class="'+(r.changed?'changed':'kept')+'"><td><a class="op" href="'+r.url+'" target="_blank" rel="noopener" title="RxJS 7.8.2 source · '+r.where+'">'+r.original+'</a></td><td><code><span class="r">'+r.root+'</span><span class="m">'+r.modifier+'</span><span class="f">'+r.form+'</span></code></td></tr>').join('')
+ byId('tally').textContent=shown.length+' of 114 names'+(mode==='all'&&shown.length?' · Changed names first':'')
+ byId('none').hidden=!!shown.length
+ byId('save').disabled=!shown.length
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
+}
+buttons.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;display()})
+byId('color').onchange=()=>document.querySelector('table').classList.toggle('colored',byId('color').checked)
+byId('q').oninput=()=>{exact=false;display()}
+byId('save').onclick=()=>{
+ const csv=['Original name,New name',...shown.map(r=>r.original+','+r.name)].join('\r\n')
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}))
+ const link=document.createElement('a');link.href=url;link.download='RxJS-Naming-Test-'+shown.length+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+display()
+const parts = ['root','modifier','form','test']
+const titles = {root:'Behavioral root',modifier:'Explicit Behavioral Modifier',form:'Explicit Input Form'}
+const instructions = {
+ root: 'What happens to a value? Start with map, then compare filter, take and skip. The nine groups are a suggested reading order.',
+ modifier: 'How does the behavior change? Compare History with Consecutive, or Last with Latest.',
+ form: 'What do I supply? Compare Signal with When, or Count with Time.'
+}
+const questions = {
+  "map": "Double each of 1, 2, 3. How many values will the observer receive?",
+  "filter": "Which of 1, 2, 3 pass the test?",
+  "take": "Send 1, 2, 3. When does the result close?",
+  "skip": "Send 1, 2, 3. Which value gets through?",
+  "tap": "A source sends 4. The log function records it and returns 9. What reaches the observer?",
+  "pluck": "The first record contains a station named Bern. The second record has no station. What two values arrive?",
+  "ignore": "The source sends 1 and 2, then completes. Which notifications pass through?",
+  "first": "Try 1, 4, 3. What arrives? What happens if the source completes after just 1?",
+  "last": "The source sends 1, 4, 3, then pauses. What will completion release?",
+  "element": "For A, B, C, which value has position 1?",
+  "find": "The source sends 1, 2, 3 and completes. What does the observer receive when nothing matches?",
+  "single": "The source sends 6, then 7. Can the operator decide before completion?",
+  "every": "The source sends 3, 0, 2. At what point is the answer known?",
+  "isEmpty": "How soon can a single value settle the question? What if the source completes without one?",
+  "distinct": "A, B, A arrive. Does B make the first A irrelevant?",
+  "pairwise": "How many pairs do 1, 2 and 3 make? When does the first one arrive?",
+  "scan": "Add the numbers 1, 2, 3 to a running total. What does the observer see along the way?",
+  "reduce": "Add 1, 2, 3 and complete. How many results does the observer receive?",
+  "count": "Send 1, 2, 3 and complete. How many values passed the test?",
+  "min": "Send 3, 1, 2 and complete. When can the observer be sure of the minimum?",
+  "max": "Send 3, 1, 2 and complete. How long does the observer wait for the maximum?",
+  "toArray": "Send 1, 2, 3. What changes when the source completes?",
+  "buffer": "Send 1, 2, 3 and complete. Which Batch holds 3?",
+  "window": "Connect to each new Chunk immediately. Which Chunk delivers 3 after 1 and 2?",
+  "group": "Send 1, 2, 3. Which values share a key?",
+  "partition": "Send 1, 2, 3. What does each output receive? Can two connections repeat the work?",
+  "start": "The source produces 1, 2. Which value arrives first?",
+  "end": "Does the observer receive done after completion, failure or early disconnection?",
+  "merge": "Start three searches before any replies arrive. How many can run now? Which may reply first?",
+  "concat": "A is still active when B arrives. What if A never completes?",
+  "switch": "A is still active when B arrives. Can A still deliver a late reply?",
+  "exhaust": "Press Save again before the first save completes. How many saves start?",
+  "expand": "Each page supplies another address until nextPage returns EMPTY. What stops the chain?",
+  "combine": "Once both inputs have sent a value, which input can trigger a fresh pair?",
+  "withLatestFrom": "A state update arrives after a click. Will that update produce another output by itself?",
+  "zip": "A and B arrive before 1 and 2 on the other input. Which pairs form?",
+  "race": "Can a source that completes before anyone sends a value end the race?",
+  "sequenceEqual": "One input sends A, B. The other sends A, B, C. Both complete. Does the shared beginning suffice?",
+  "audit": "A arrives at 0 ms and B at 40 ms. The source stays open and quiet. Does B move the deadline?",
+  "debounce": "A arrives at 0 ms and B at 40 ms. The source stays open and quiet. When will B arrive downstream?",
+  "sample": "Connect at 0 ms. A arrives at 10 ms and B at 40 ms. With no more input, what happens at the first two ticks?",
+  "throttle": "A arrives at 0 ms and B at 40 ms. Which value passes with the default settings?",
+  "delay": "A arrives at 0 ms and B at 40 ms. The source stays open. How far apart are the deliveries?",
+  "timeout": "What happens if the source is still open and silent at the first deadline?",
+  "time": "Connect at 0 ms. What intervals accompany values arriving at 30 ms and 50 ms?",
+  "timestamp": "The clock reads 50 when the next value arrives. Does the previous arrival matter?",
+  "default": "Compare an empty sequence with one that sends 5. What arrives in each case?",
+  "throw": "Compare an empty sequence with one that sends 5. Which one ends in an error?",
+  "catch": "The source sends 5, then fails. What reaches the observer from the two sequences?",
+  "retry": "Every attempt fails. How many times in total can the source start?",
+  "repeat": "Each connection sends A and completes. How many times will A arrive?",
+  "onErrorResumeNext": "A fails while B is waiting. Does B start? What if A completes normally?",
+  "finalize": "You leave before the source finishes. Does cleanup run? Do you receive completion?",
+  "materialize": "The source fails. Does the observer receive an error, or a value that describes one?",
+  "dematerialize": "The source sends a completion notification as a value, then another value. Can the second one pass?",
+  "subscribe": "You disconnect before the scheduled subscription runs. Does the source start?",
+  "observe": "The source sends all its values synchronously. Can it finish producing before you receive the first one?",
+  "publish": "Two observers join before anyone calls connect(). How many times does the source then start?",
+  "connect": "Each path receives A once. How many times does the observer receive A?",
+  "multicast": "A plain Subject has already forwarded A. A new observer joins before B. Which values can it see?",
+  "share": "Two observers share an active source. First one leaves, then the other. When does the connection close?",
+  "refCount": "On a published sequence, whose arrival starts the source? Whose departure closes it?",
+  "Consecutive": "A, A, B, A arrive. Which occurrence is suppressed?",
+  "Current": "The initial value is 0. The active source has sent 10 and 20. What does a new observer receive?",
+  "Elements": "A and B arrive, followed by completion. Which notifications reach the observer?",
+  "Error": "A arrives and the source fails. What does the replacement contribute?",
+  "History": "A, B, A arrive. Does the second A pass?",
+  "IfEmpty": "Compare a source that completes empty with one that sends 7. When do you see 0?",
+  "Index": "The source sends 2, 4, 9. What position does the first match occupy?",
+  "Interval": "Connect at 0 ms. A arrives at 10 ms, B at 35 ms. What elapsed times accompany A and B?",
+  "Last": "A, B, C arrive and the source completes. Which two values pass, and when?",
+  "Latest": "Quantity remains at 2. The price changes from 5 to 6. Which pairs reach the observer?",
+  "Map": "Bern arrives while the search for Ber is still running. What happens to the first Branch?",
+  "Replay": "One observer stays connected for A, B and C. What does a second observer receive on joining?",
+  "Scan": "With starting state 0 and one Branch at a time, what running totals do 2, 3 and 4 produce?",
+  "Scoped": "One source emits A once. Both paths use the shared sequence. How many times do you receive A?",
+  "All": "Branch A is active when Branch B arrives. Which Branch stays connected?",
+  "At": "For A, B, C, what value does the position 1 select?",
+  "By": "Use the remainder after division by 2 as the key. Which of 1, 2 and 3 share a group?",
+  "Count": "Send A, B, C, D and complete. What happens to D?",
+  "FromInitial": "The initial value is 0. What does an observer receive before the first source value?",
+  "Key": "Three records have IDs 7, 7, 8. Which records get through?",
+  "On": "A synchronous source sends A and B. Can it finish producing before the observer receives either?",
+  "OpenClose": "Press the button, receive A and B, then release it. What Batch is delivered?",
+  "Path": "A record contains a user whose name is Mia. What arrives downstream?",
+  "Signal": "A and B arrive, then you press Save. Which Batch is released?",
+  "Time": "A arrives at 0 ms, B at 40 ms. The source stays open and quiet. When is B due?",
+  "To": "The source sends A, B and C. Which value replaces each one?",
+  "Until": "A arrives, then stop$ signals before B. Does B pass? What if stop$ simply completes?",
+  "When": "A starts the period and B arrives before close$ signals. Which value passes?",
+  "While": "The source sends 1, 2, 3, 1. Can the final 1 get through?",
+  "With": "A source sends A and B. What appears before either value?"
+}
+let part='root',word='map'
+const termButtons=[...document.querySelectorAll('[data-part]')]
+const groupFor=w=>Object.keys(groups).find(g=>groups[g].includes(w))
+const selected=()=>Object.keys(vocabulary[part])
+function listTerms(){
+ const query=byId('lookup').value.toLowerCase().trim()
+ const nav=byId('choices')
+ nav.replaceChildren()
+ const available=selected().filter(k=>k.toLowerCase().includes(query))
+ byId('noChoice').hidden=available.length>0
+ let prevGroup
+ for(const k of available){
+   const current=part==='root'?groupFor(k):null
+   if(current && current!==prevGroup){
+     const label=document.createElement('h3')
+     label.textContent=current
+     nav.append(label)
+     prevGroup=current
+   }
+   const button=document.createElement('button')
+   button.textContent=k
+   button.setAttribute('aria-pressed',String(k===word))
+   button.onclick=()=>showWord(k)
+   nav.append(button)
+ }
+}
+function showWord(key){
+ word=key
+ const [meaning,call,prediction]=vocabulary[part][word]
+ const current=selected(),i=current.indexOf(word)
+ const active=rows.find(r=>r.original===call.split('(')[0])
+ byId('group').textContent=part==='root'?groupFor(word):titles[part]
+ byId('number').textContent=(i+1)+' of '+current.length
+ byId('term').textContent=word
+ byId('term').className={root:'r',modifier:'m',form:'f'}[part]
+ byId('meaning').textContent=meaning
+ byId('operator').textContent=call
+ byId('operator').href=active.url
+ byId('operator').title='View the RxJS 7.8.2 source'
+ byId('question').textContent=questions[key]
+ byId('answer').textContent=prediction
+ byId('answer').hidden=true
+ byId('reveal').setAttribute('aria-expanded','false')
+ byId('reveal').textContent='Show the result'
+ const examples=byId('related')
+ examples.replaceChildren()
+ const seen=new Set()
+ for(const r of rows.filter(r=>r[part]===key)){
+   if(seen.has(r.name))continue
+   seen.add(r.name)
+   const btn=document.createElement('button')
+   btn.innerHTML='<code><span class="r">'+r.root+'</span><span class="m">'+r.modifier+'</span><span class="f">'+r.form+'</span></code>'
+   btn.onclick=()=>{mode='all';byId('q').value=r.name;switchTo('test',true);byId('q').focus({preventScroll:true})}
+   examples.append(btn)
+ }
+ byId('prev').disabled=i===0 && part==='root'
+ const nextPart=parts[parts.indexOf(part)+1]
+ byId('next').textContent=i===current.length-1?(nextPart==='test'?'Naming Test →':nextPart==='modifier'?'Modifiers →':'Input forms →'):'Next →'
+ for(const b of byId('choices').querySelectorAll('button')) {
+   const chosen=b.textContent===key
+   b.setAttribute('aria-pressed',String(chosen))
+   if(chosen){
+     const container=byId('choices'), rect=b.getBoundingClientRect(),frame=container.getBoundingClientRect()
+     if(rect.top<frame.top||rect.bottom>frame.bottom)container.scrollTop+=rect.top-frame.top-36
+   }
+ }
+}
+const resume={root:'map',modifier:'Consecutive',form:'Signal'}
+function switchTo(p,search=false){
+ if(part!=='test')resume[part]=word
+ part=p
+ for(const b of termButtons)b.setAttribute('aria-pressed',String(p===b.dataset.part))
+ byId('comparison').hidden=p!=='test'
+ byId('learn').hidden=p==='test'
+ if(p==='test'){
+   exact=search
+   if(!search){mode='all';byId('q').value=''}
+   display()
+ }else{
+   byId('prompt').textContent=instructions[p]
+   byId('lookup').placeholder='Find '+({root:'a root',modifier:'a modifier',form:'an input form'}[p])
+   byId('lookup').value=''
+   word=resume[p]
+   listTerms()
+   showWord(word)
+ }
+}
+function go(step){
+ const keys=selected(),i=keys.indexOf(word)+step
+ if(i>=0 && i<keys.length){
+   if(byId('lookup').value){byId('lookup').value='';listTerms()}
+   showWord(keys[i])
+ }else{
+   const p=parts[parts.indexOf(part)+step]
+   if(p!=='test')resume[p]=Object.keys(vocabulary[p]).at(step>0?0:-1)
+   switchTo(p)
+ }
+}
+termButtons.forEach(b=>b.onclick=()=>switchTo(b.dataset.part))
+byId('prev').onclick=()=>go(-1)
+byId('next').onclick=()=>go(1)
+byId('lookup').oninput=listTerms
+byId('reveal').onclick=()=>{
+ const el=byId('answer')
+ el.hidden=!el.hidden
+ byId('reveal').textContent=el.hidden?'Show the result':'Hide the result'
+ byId('reveal').setAttribute('aria-expanded',String(!el.hidden))
+}
+function loadSection(){
+ const id=location.hash.slice(1)
+ switchTo(parts.includes(id)?id:'root')
+}
+loadSection()
+window.addEventListener('hashchange',loadSection)
+</script>
+</body></html>
