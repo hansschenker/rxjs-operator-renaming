@@ -1,0 +1,13 @@
+{
+  "name": "rxjs-operator-renaming",
+  "private": true,
+  "type": "module",
+  "description": "Learn to read 114 RxJS operator names through behavioral roots, modifiers and input forms.",
+  "scripts": {
+    "test": "node scripts/check-naming-test.mjs && node --test scripts/predictions.test.mjs",
+    "refresh": "node scripts/check-naming-test.mjs --write"
+  },
+  "devDependencies": {
+    "rxjs": "7.8.2"
+  }
+}
